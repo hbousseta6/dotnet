@@ -1,0 +1,47 @@
+@model CandidaturesIndexViewModel
+@{
+    ViewData["Title"] = "Candidatures";
+}
+<h1 class="h3 page-title mb-3">Candidatures reçues</h1>
+
+<form method="get" class="card-soft p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small">Offre</label>
+            <select asp-for="OffreId" asp-items="Model.Offres" class="form-select">
+                <option value="">Toutes les offres</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">Statut</label>
+            <select asp-for="Statut" asp-items="Html.GetEnumSelectList<StatutCandidature>()" class="form-select">
+                <option value="">Tous les statuts</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-grid"><button class="btn btn-primary">Filtrer</button></div>
+    </div>
+</form>
+
+<div class="card-soft">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Candidat</th><th>Offre</th><th>Date</th><th>Statut</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Candidatures)
+        {
+            var note = c.Entretiens.Where(e => e.Evaluation != null).Select(e => (double?)e.Evaluation!.NoteGlobale).Max();
+            <tr>
+                <td><strong>@c.Candidat!.NomComplet</strong><br /><span class="small text-muted">@c.Candidat.Email</span></td>
+                <td>@c.Offre!.Titre</td>
+                <td>@c.DateCandidature.ToString("dd/MM/yyyy")</td>
+                <td><partial name="_StatutBadge" model="c.Statut" /></td>
+                <td>@if (note.HasValue) { <span class="note-pill">@note.Value.ToString("0.00")</span> } else { <span class="text-muted">—</span> }</td>
+                <td class="text-end"><a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Ouvrir</a></td>
+            </tr>
+        }
+        @if (!Model.Candidatures.Any())
+        {
+            <tr><td colspan="6" class="text-center text-muted py-4">Aucune candidature.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

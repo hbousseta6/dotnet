@@ -1,0 +1,12 @@
+﻿@{
+    ViewData["Title"] = "Erreur";
+}
+<div class="card-soft p-5 text-center">
+    <h1 class="h3 text-danger">Une erreur est survenue</h1>
+    <p class="text-muted">La requête n'a pas pu être traitée. Réessayez ou revenez à l'accueil.</p>
+    @if (ViewBag.RequestId is string id)
+    {
+        <p class="small">Identifiant de la requête : <code>@id</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Accueil</a>
+</div>

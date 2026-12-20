@@ -1,0 +1,91 @@
+@model OffresIndexViewModel
+@{
+    ViewData["Title"] = "Offres d'emploi";
+    var estRh = User.IsInRole(Roles.RH);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 page-title mb-0">Offres d'emploi</h1>
+    @if (estRh)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Nouvelle offre</a>
+    }
+</div>
+
+<form method="get" class="card-soft p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">Mot-clé</label>
+            <input name="recherche" value="@Model.Recherche" class="form-control" placeholder="ex. .NET, data, sécurité…" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Type de contrat</label>
+            <select asp-for="TypeContrat" class="form-select" asp-items="Html.GetEnumSelectList<TypeContrat>()">
+                <option value="">Tous</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Ville</label>
+            <select name="lieu" class="form-select">
+                <option value="">Toutes</option>
+                @foreach (var l in Model.Lieux)
+                {
+                    <option value="@l" selected="@(l == Model.Lieu)">@l</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-primary">Filtrer</button>
+        </div>
+    </div>
+    @if (estRh)
+    {
+        <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" name="inclureFermees" value="true" id="fermees" @(Model.InclureFermees ? "checked" : "") onchange="this.form.submit()" />
+            <label class="form-check-label small" for="fermees">Afficher aussi les offres fermées ou expirées</label>
+        </div>
+    }
+</form>
+
+@if (!Model.Offres.Any())
+{
+    <div class="card-soft p-4 text-center text-muted">Aucune offre ne correspond à votre recherche.</div>
+}
+
+<div class="row g-3">
+    @foreach (var o in Model.Offres)
+    {
+        <div class="col-md-6">
+            <div class="card-soft offre-card p-3 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between">
+                    <h2 class="h6 fw-bold mb-1">@o.Titre</h2>
+                    @if (!o.EstOuverte)
+                    {
+                        <span class="badge bg-secondary">Fermée</span>
+                    }
+                </div>
+                <div class="mb-2">
+                    <span class="tag">@o.TypeContrat</span><span class="tag">@o.Lieu</span><span class="tag">@o.Departement</span>
+                </div>
+                <p class="small text-muted flex-grow-1">@(o.Description.Length > 140 ? o.Description[..140] + "…" : o.Description)</p>
+                <div class="d-flex justify-content-between align-items-center small">
+                    <span class="text-muted">Jusqu'au @o.DateLimite.ToString("dd/MM/yyyy")@(estRh ? $" · {o.Candidatures.Count} candidature(s)" : "")</span>
+                    <span>
+                        <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Détails</a>
+                        @if (estRh)
+                        {
+                            <a asp-action="Edit" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                        }
+                        else if (Model.OffresDejaPostulees.Contains(o.Id))
+                        {
+                            <span class="badge bg-success">Déjà postulé</span>
+                        }
+                        else if (User.IsInRole(Roles.Candidat))
+                        {
+                            <a asp-controller="Candidatures" asp-action="Postuler" asp-route-offreId="@o.Id" class="btn btn-sm btn-primary">Postuler</a>
+                        }
+                    </span>
+                </div>
+            </div>
+        </div>
+    }
+</div>

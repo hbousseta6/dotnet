@@ -1,0 +1,14 @@
+@model OffreEmploi
+@{
+    ViewData["Title"] = "Modifier l'offre";
+}
+<h1 class="h3 page-title mb-3">Modifier l'offre</h1>
+<form asp-action="Edit" method="post" class="card-soft p-4">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_FormulaireOffre" model="Model" />
+    <div class="mt-4">
+        <button class="btn btn-primary">Enregistrer</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

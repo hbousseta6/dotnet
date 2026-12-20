@@ -1,0 +1,64 @@
+@model EvaluationViewModel
+@{
+    ViewData["Title"] = "Évaluer l'entretien";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <form asp-action="Create" method="post" class="card-soft p-4" id="form-eval">
+            <h1 class="h4 page-title mb-1">Évaluation de l'entretien</h1>
+            <p class="text-muted">@Model.CandidatNom · @Model.OffreTitre · @Model.DateEntretien.ToString("dd/MM/yyyy HH:mm")</p>
+            <div asp-validation-summary="All" class="mb-2"></div>
+            <input type="hidden" asp-for="EntretienId" />
+            <input type="hidden" asp-for="CandidatNom" />
+            <input type="hidden" asp-for="OffreTitre" />
+            <input type="hidden" asp-for="DateEntretien" />
+
+            <div class="mb-3">
+                <label asp-for="NoteTechnique" class="form-label d-flex justify-content-between"><span>@Html.DisplayNameFor(m => m.NoteTechnique)</span><output data-for="NoteTechnique">@Model.NoteTechnique</output></label>
+                <input asp-for="NoteTechnique" type="range" min="0" max="5" class="form-range note" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="NoteExperience" class="form-label d-flex justify-content-between"><span>@Html.DisplayNameFor(m => m.NoteExperience)</span><output data-for="NoteExperience">@Model.NoteExperience</output></label>
+                <input asp-for="NoteExperience" type="range" min="0" max="5" class="form-range note" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="NoteCommunication" class="form-label d-flex justify-content-between"><span>@Html.DisplayNameFor(m => m.NoteCommunication)</span><output data-for="NoteCommunication">@Model.NoteCommunication</output></label>
+                <input asp-for="NoteCommunication" type="range" min="0" max="5" class="form-range note" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="NoteMotivation" class="form-label d-flex justify-content-between"><span>@Html.DisplayNameFor(m => m.NoteMotivation)</span><output data-for="NoteMotivation">@Model.NoteMotivation</output></label>
+                <input asp-for="NoteMotivation" type="range" min="0" max="5" class="form-range note" />
+            </div>
+
+            <div class="alert alert-light border d-flex justify-content-between">
+                <span>Note globale pondérée</span><strong><span id="note-globale">–</span> / 5</strong>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Recommandation" class="form-label"></label>
+                <select asp-for="Recommandation" asp-items="Html.GetEnumSelectList<Recommandation>()" class="form-select"></select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Commentaire" class="form-label"></label>
+                <textarea asp-for="Commentaire" rows="4" class="form-control" placeholder="Points forts, axes d'amélioration…"></textarea>
+            </div>
+            <button class="btn btn-success">Enregistrer l'évaluation</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+<script>
+    // Aperçu en direct de la note globale (même pondération que Evaluation.CalculerNoteGlobale côté serveur)
+    const poids = { NoteTechnique: 0.40, NoteExperience: 0.25, NoteCommunication: 0.20, NoteMotivation: 0.15 };
+    function majNote() {
+        let total = 0;
+        document.querySelectorAll('input.note').forEach(i => {
+            document.querySelector(`output[data-for="${i.name}"]`).textContent = i.value;
+            total += Number(i.value) * poids[i.name];
+        });
+        document.getElementById('note-globale').textContent = total.toFixed(2);
+    }
+    document.querySelectorAll('input.note').forEach(i => i.addEventListener('input', majNote));
+    majNote();
+</script>
+}

@@ -1,0 +1,39 @@
+@model List<Candidature>
+@using GestionCandidaturesRH.Web.Services
+@{
+    ViewData["Title"] = "Mes candidatures";
+}
+<h1 class="h3 page-title mb-3">Mes candidatures</h1>
+
+<div class="card-soft">
+    <table class="table mb-0">
+        <thead><tr><th>Offre</th><th>Envoyée le</th><th>CV</th><th>Statut</th><th>Prochain entretien</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            var prochain = c.Entretiens.Where(e => e.Statut == StatutEntretien.Planifie).OrderBy(e => e.DateHeure).FirstOrDefault();
+            <tr>
+                <td><a asp-controller="Offres" asp-action="Details" asp-route-id="@c.OffreEmploiId">@c.Offre!.Titre</a></td>
+                <td>@c.DateCandidature.ToString("dd/MM/yyyy")</td>
+                <td class="small">@c.Cv?.NomFichierOriginal</td>
+                <td><partial name="_StatutBadge" model="c.Statut" /></td>
+                <td class="small">@(prochain is null ? "—" : $"{prochain.DateHeure:dd/MM/yyyy HH:mm} ({prochain.Type.Libelle()})")</td>
+                <td class="text-end">
+                    @if (CandidatureService.TransitionAutorisee(c.Statut, StatutCandidature.Retiree))
+                    {
+                        <form asp-action="Retirer" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Retirer cette candidature ?')">
+                            <button class="btn btn-sm btn-outline-danger">Retirer</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="text-center text-muted py-4">
+                Vous n'avez pas encore postulé. <a asp-controller="Offres" asp-action="Index">Parcourir les offres</a>
+            </td></tr>
+        }
+        </tbody>
+    </table>
+</div>

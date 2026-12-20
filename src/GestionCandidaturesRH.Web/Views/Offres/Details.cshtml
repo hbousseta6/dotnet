@@ -1,0 +1,48 @@
+@model OffreEmploi
+@{
+    ViewData["Title"] = Model.Titre;
+    var estRh = User.IsInRole(Roles.RH);
+    var dejaPostule = ViewBag.DejaPostule as bool? ?? false;
+}
+<a asp-action="Index" class="small">← Retour aux offres</a>
+<div class="card-soft p-4 mt-2">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+            <h1 class="h3 page-title mb-1">@Model.Titre</h1>
+            <span class="tag">@Model.TypeContrat</span><span class="tag">@Model.Lieu</span><span class="tag">@Model.Departement</span>
+        </div>
+        <div class="text-end small text-muted">
+            Publiée le @Model.DatePublication.ToString("dd/MM/yyyy")<br />
+            Date limite : <strong>@Model.DateLimite.ToString("dd/MM/yyyy")</strong>
+        </div>
+    </div>
+    <hr />
+    <h2 class="h6 fw-bold">Description du poste</h2>
+    <p style="white-space: pre-line">@Model.Description</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ProfilRecherche))
+    {
+        <h2 class="h6 fw-bold">Profil recherché</h2>
+        <p style="white-space: pre-line">@Model.ProfilRecherche</p>
+    }
+
+    <div class="mt-3">
+        @if (estRh)
+        {
+            <a asp-controller="Candidatures" asp-action="Index" asp-route-offreId="@Model.Id" class="btn btn-primary">Voir les @Model.Candidatures.Count candidature(s)</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Modifier</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Supprimer</a>
+        }
+        else if (dejaPostule)
+        {
+            <span class="badge bg-success p-2">Vous avez déjà postulé à cette offre</span>
+        }
+        else if (User.IsInRole(Roles.Candidat))
+        {
+            <a asp-controller="Candidatures" asp-action="Postuler" asp-route-offreId="@Model.Id" class="btn btn-primary">Postuler à cette offre</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Postuler", "Candidatures", new { offreId = Model.Id })" class="btn btn-primary">Se connecter pour postuler</a>
+        }
+    </div>
+</div>

@@ -1,0 +1,52 @@
+@model List<Entretien>
+@{
+    var estRh = User.IsInRole(Roles.RH);
+    var aVenir = ViewBag.AVenir as bool? ?? true;
+    ViewData["Title"] = estRh ? "Entretiens" : "Mes entretiens";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 page-title mb-0">@ViewData["Title"]</h1>
+    <div class="btn-group">
+        <a asp-action="Index" asp-route-aVenir="true" class="btn btn-sm @(aVenir ? "btn-primary" : "btn-outline-primary")">Planifiés</a>
+        <a asp-action="Index" asp-route-aVenir="false" class="btn btn-sm @(!aVenir ? "btn-primary" : "btn-outline-primary")">Tous</a>
+    </div>
+</div>
+
+<div class="card-soft">
+    <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Candidat</th><th>Offre</th><th>Type</th><th>Lieu / lien</th><th>Statut</th>@if (estRh) { <th></th> }</tr></thead>
+        <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td><strong>@e.DateHeure.ToString("dd/MM/yyyy")</strong><br /><span class="small">@e.DateHeure.ToString("HH:mm") – @e.DateFin.ToString("HH:mm")</span></td>
+                <td>@e.Candidature!.Candidat!.NomComplet</td>
+                <td>@e.Candidature.Offre!.Titre</td>
+                <td>@e.Type.Libelle()</td>
+                <td class="small">@e.LieuOuLien</td>
+                <td><span class="badge bg-light text-dark border">@e.Statut.Libelle()</span></td>
+                @if (estRh)
+                {
+                    <td class="text-end text-nowrap">
+                        @if (e.Statut == StatutEntretien.Planifie)
+                        {
+                            <a asp-controller="Evaluations" asp-action="Create" asp-route-entretienId="@e.Id" class="btn btn-sm btn-outline-success">Évaluer</a>
+                            <form asp-action="Annuler" asp-route-id="@e.Id" method="post" class="d-inline" onsubmit="return confirm('Annuler cet entretien ?')">
+                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                            </form>
+                        }
+                        else if (e.Evaluation is not null)
+                        {
+                            <span class="note-pill">@e.Evaluation.NoteGlobale.ToString("0.00") / 5</span>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7" class="text-center text-muted py-4">Aucun entretien.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

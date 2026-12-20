@@ -1,0 +1,40 @@
+@model PostulerViewModel
+@{
+    ViewData["Title"] = "Postuler";
+    var aDesCvs = Model.CvsDisponibles?.Any() == true;
+}
+<a asp-controller="Offres" asp-action="Details" asp-route-id="@Model.OffreId" class="small">← Retour à l'offre</a>
+<div class="row justify-content-center mt-2">
+    <div class="col-lg-8">
+        <div class="card-soft p-4">
+            <h1 class="h4 page-title mb-1">Postuler</h1>
+            <p class="text-muted">@Model.OffreTitre</p>
+            <form asp-action="Postuler" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="All" class="mb-2"></div>
+                <input type="hidden" asp-for="OffreId" />
+                <input type="hidden" asp-for="OffreTitre" />
+
+                @if (aDesCvs)
+                {
+                    <div class="mb-3">
+                        <label asp-for="CvId" class="form-label"></label>
+                        <select asp-for="CvId" asp-items="Model.CvsDisponibles" class="form-select">
+                            <option value="">— Choisir un CV déjà déposé —</option>
+                        </select>
+                    </div>
+                }
+                <div class="mb-3">
+                    <label asp-for="NouveauCv" class="form-label">@(aDesCvs ? "Ou déposer un nouveau CV" : "Votre CV")</label>
+                    <input asp-for="NouveauCv" type="file" class="form-control" accept=".pdf,.doc,.docx" />
+                    <div class="form-text">PDF, DOC ou DOCX – 5 Mo maximum.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="LettreMotivation" class="form-label"></label>
+                    <textarea asp-for="LettreMotivation" rows="6" class="form-control"
+                              placeholder="Présentez en quelques lignes votre motivation pour ce poste…"></textarea>
+                </div>
+                <button class="btn btn-primary">Envoyer ma candidature</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – RecrutPro</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@{
+    var estRh = User.IsInRole(Roles.RH);
+    var estCandidat = User.IsInRole(Roles.Candidat);
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Actif(string c) => controleur == c ? "active" : "";
+}
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">R</span> RecrutPro
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto">
+                @if (estRh)
+                {
+                    <li class="nav-item"><a class="nav-link @Actif("Dashboard")" asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
+                    <li class="nav-item"><a class="nav-link @Actif("Offres")" asp-controller="Offres" asp-action="Index" asp-route-inclureFermees="true">Offres</a></li>
+                    <li class="nav-item"><a class="nav-link @Actif("Candidatures")" asp-controller="Candidatures" asp-action="Index">Candidatures</a></li>
+                    <li class="nav-item"><a class="nav-link @Actif("Entretiens")" asp-controller="Entretiens" asp-action="Index">Entretiens</a></li>
+                    <li class="nav-item"><a class="nav-link @Actif("Evaluations")" asp-controller="Evaluations" asp-action="Index">Évaluations</a></li>
+                }
+                else
+                {
+                    <li class="nav-item"><a class="nav-link @Actif("Offres")" asp-controller="Offres" asp-action="Index">Offres d'emploi</a></li>
+                    @if (estCandidat)
+                    {
+                        <li class="nav-item"><a class="nav-link @Actif("Candidatures")" asp-controller="Candidatures" asp-action="MesCandidatures">Mes candidatures</a></li>
+                        <li class="nav-item"><a class="nav-link @Actif("Cvs")" asp-controller="Cvs" asp-action="Index">Mes CV</a></li>
+                        <li class="nav-item"><a class="nav-link @Actif("Entretiens")" asp-controller="Entretiens" asp-action="Index">Mes entretiens</a></li>
+                    }
+                }
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    var u = await UserManager.GetUserAsync(User);
+                    <li class="nav-item me-2">
+                        <span class="navbar-text small">
+                            @u?.NomComplet <span class="badge role-badge ms-1">@(estRh ? "RH" : "Candidat")</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-light">Déconnexion</button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a></li>
+                    <li class="nav-item"><a class="btn btn-sm btn-light ms-lg-2" asp-controller="Account" asp-action="Register">Créer un compte</a></li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    @if (TempData["Succes"] is string succes)
+    {
+        <div class="alert alert-success alert-dismissible fade show">@succes<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+    @if (TempData["Erreur"] is string erreur)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">@erreur<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+    @if (TempData["Info"] is string info)
+    {
+        <div class="alert alert-info alert-dismissible fade show">@info<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+    @RenderBody()
+</main>
+
+<footer class="border-top py-3 mt-4 text-muted small">
+    <div class="container d-flex justify-content-between">
+        <span>RecrutPro – Système de gestion des candidatures RH</span>
+        <span>EMSI · Projet .NET 2026–2027</span>
+    </div>
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

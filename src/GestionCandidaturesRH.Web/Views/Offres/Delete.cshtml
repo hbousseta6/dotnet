@@ -1,0 +1,20 @@
+@model OffreEmploi
+@{
+    ViewData["Title"] = "Supprimer l'offre";
+}
+<div class="card-soft p-4">
+    <h1 class="h4 text-danger">Supprimer « @Model.Titre » ?</h1>
+    @if (Model.Candidatures.Any())
+    {
+        <p>Cette offre a reçu <strong>@Model.Candidatures.Count candidature(s)</strong>. Pour conserver l'historique, elle sera <strong>désactivée</strong> et non supprimée.</p>
+    }
+    else
+    {
+        <p>Cette action est définitive.</p>
+    }
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button class="btn btn-danger">Confirmer</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Annuler</a>
+    </form>
+</div>

@@ -1,0 +1,28 @@
+﻿@model List<OffreEmploi>
+@{
+    ViewData["Title"] = "Accueil";
+}
+<section class="hero mb-4">
+    <h1 class="display-6 fw-bold">Trouvez votre prochain poste</h1>
+    <p class="lead mb-4">Consultez nos offres, déposez votre CV et suivez l'avancement de vos candidatures en temps réel.</p>
+    <a asp-controller="Offres" asp-action="Index" class="btn btn-light btn-lg me-2">Voir les offres</a>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">Créer un compte candidat</a>
+    }
+</section>
+
+<h2 class="h5 page-title mb-3">Dernières offres publiées</h2>
+<div class="row g-3">
+    @foreach (var o in Model)
+    {
+        <div class="col-md-4">
+            <div class="card-soft offre-card p-3 h-100">
+                <h3 class="h6 fw-bold mb-1">@o.Titre</h3>
+                <div class="mb-2"><span class="tag">@o.TypeContrat</span><span class="tag">@o.Lieu</span></div>
+                <p class="small text-muted mb-3">@(o.Description.Length > 110 ? o.Description[..110] + "…" : o.Description)</p>
+                <a asp-controller="Offres" asp-action="Details" asp-route-id="@o.Id" class="stretched-link small">Voir l'offre →</a>
+            </div>
+        </div>
+    }
+</div>

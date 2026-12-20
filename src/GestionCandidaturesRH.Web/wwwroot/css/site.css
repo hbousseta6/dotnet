@@ -1,0 +1,44 @@
+:root {
+    --app-primary: #1f4e79;
+    --app-primary-dark: #163a5a;
+    --app-accent: #2e86c1;
+    --app-bg: #f4f6f9;
+}
+
+html { font-size: 15px; }
+body { background: var(--app-bg); color: #24303d; }
+
+.app-navbar { background: linear-gradient(90deg, var(--app-primary-dark), var(--app-primary)); }
+.brand-mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 7px; background: #fff; color: var(--app-primary);
+    font-weight: 800; margin-right: 4px;
+}
+.role-badge { background: rgba(255,255,255,.2); }
+
+.btn-primary { background: var(--app-primary); border-color: var(--app-primary); }
+.btn-primary:hover { background: var(--app-primary-dark); border-color: var(--app-primary-dark); }
+
+.card-soft { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.05); }
+.page-title { font-weight: 700; color: var(--app-primary-dark); }
+
+.hero {
+    background: linear-gradient(120deg, var(--app-primary-dark), var(--app-accent));
+    color: #fff; border-radius: 16px; padding: 3rem 2.5rem;
+}
+
+.stat-card { padding: 1.25rem; }
+.stat-card .valeur { font-size: 2rem; font-weight: 700; color: var(--app-primary); line-height: 1; }
+.stat-card .libelle { color: #6b7785; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+
+.offre-card { transition: transform .1s ease, box-shadow .1s ease; }
+.offre-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(16,24,40,.08); }
+.tag { display: inline-block; font-size: .78rem; padding: .15rem .55rem; border-radius: 999px; background: #eef3f8; color: #3c5a78; margin-right: .3rem; }
+
+.barre { height: 10px; background: #e9eef4; border-radius: 99px; overflow: hidden; }
+.barre > span { display: block; height: 100%; background: var(--app-accent); }
+
+.table > :not(caption) > * > * { vertical-align: middle; }
+.note-pill { font-weight: 700; padding: .2rem .6rem; border-radius: 8px; background: #eaf4ec; color: #1e7b34; }
+
+.field-validation-error, .validation-summary-errors { color: #b42318; font-size: .9rem; }
